@@ -1,0 +1,10 @@
+{
+  "name": "Sistem OPR SMA Al-Hasanah",
+  "description": "A professional One Page Report (OPR) generator for school programs, featuring AI-assisted writing, image uploads, and PDF export capabilities.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
