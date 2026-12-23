@@ -93,6 +93,8 @@ interface Props {
   onUpdate: (data: Partial<ReportData>) => void;
   onEnhance: (field: 'objektif' | 'rumusan') => void;
   enhancingField: 'objektif' | 'rumusan' | null;
+  onGenerateAll: () => void;
+  isGeneratingAll: boolean;
   onReset: () => void;
   onLoadSample: () => void;
   isEmpty: boolean;
@@ -103,6 +105,8 @@ const ReportForm: React.FC<Props> = ({
   onUpdate,
   onEnhance,
   enhancingField,
+  onGenerateAll,
+  isGeneratingAll,
   onReset,
   onLoadSample,
   isEmpty,
@@ -461,6 +465,38 @@ const ReportForm: React.FC<Props> = ({
           </p>
         </div>
 
+        {/* Gemini Auto-Generate Objektif & Rumusan */}
+        <div className="rounded-xl border border-[#047857]/25 bg-[#ECFDF5] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-[#065F46]">
+              Jana Objektif &amp; Rumusan Automatik (Gemini)
+            </p>
+            <p className="text-xs text-[#065F46] mt-0.5 leading-snug">
+              {data.tajukProgram.trim()
+                ? 'Menjana 3 hingga 4 objektif SMART dan rumusan rasmi berdasarkan maklumat program.'
+                : 'Isi Tajuk Program di Bahagian 01 terlebih dahulu untuk menjana secara automatik.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onGenerateAll}
+            disabled={isGeneratingAll || enhancingField !== null || !data.tajukProgram.trim()}
+            className="shrink-0 inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-lg bg-[#047857] hover:bg-[#065F46] active:bg-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors"
+          >
+            {isGeneratingAll ? (
+              <>
+                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                  <path className="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z" />
+                </svg>
+                <span>Menjana...</span>
+              </>
+            ) : (
+              <span>Jana Objektif &amp; Rumusan</span>
+            )}
+          </button>
+        </div>
+
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <label htmlFor="field-objektif" className="text-xs font-semibold text-[#44403C]">
@@ -469,7 +505,7 @@ const ReportForm: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onEnhance('objektif')}
-              disabled={enhancingField !== null || !data.objektif.trim()}
+              disabled={isGeneratingAll || enhancingField !== null || !data.objektif.trim()}
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#047857]/30 text-[#065F46] hover:bg-[#D1FAE5] active:bg-[#A7F3D0] disabled:opacity-50 disabled:hover:bg-[#ECFDF5] text-xs font-semibold transition-colors"
             >
               {enhancingField === 'objektif' ? (
@@ -508,7 +544,7 @@ const ReportForm: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onEnhance('rumusan')}
-              disabled={enhancingField !== null || !data.rumusan.trim()}
+              disabled={isGeneratingAll || enhancingField !== null || !data.rumusan.trim()}
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#047857]/30 text-[#065F46] hover:bg-[#D1FAE5] active:bg-[#A7F3D0] disabled:opacity-50 disabled:hover:bg-[#ECFDF5] text-xs font-semibold transition-colors"
             >
               {enhancingField === 'rumusan' ? (

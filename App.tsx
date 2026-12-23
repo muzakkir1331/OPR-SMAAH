@@ -3,7 +3,7 @@ import { ReportData } from './types';
 import ReportForm from './components/ReportForm';
 import ReportPreview from './components/ReportPreview';
 import DriveUploadModal from './components/DriveUploadModal';
-import { enhanceContent } from './geminiService';
+import { enhanceContent, generateProgramContent } from './geminiService';
 import {
   DriveConfig,
   DriveUploadResult,
@@ -75,6 +75,7 @@ const App: React.FC = () => {
   const [data, setData] = useState<ReportData>(loadInitialReport);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [enhancingField, setEnhancingField] = useState<'objektif' | 'rumusan' | null>(null);
+  const [isGeneratingAll, setIsGeneratingAll] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [driveConfig, setDriveConfig] = useState<DriveConfig>(loadDriveConfig);
   const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
@@ -188,6 +189,35 @@ const App: React.FC = () => {
       showToast('Gagal memurnikan teks. Sila cuba sebentar lagi.', 'error');
     } finally {
       setEnhancingField(null);
+    }
+  };
+
+  const handleGenerateProgramContent = async () => {
+    if (!data.tajukProgram.trim() || isGeneratingAll || enhancingField !== null) return;
+    setIsGeneratingAll(true);
+    try {
+      const generated = await generateProgramContent({
+        tajukProgram: data.tajukProgram,
+        sektor: data.sektor,
+        anjuran: data.anjuran,
+        tarikhMasa: data.tarikhMasa,
+        tempat: data.tempat,
+        penglibatan: data.penglibatan,
+      });
+      handleUpdate({
+        objektif: generated.objektif,
+        rumusan: generated.rumusan,
+      });
+      showToast(
+        generated.source === 'gemini'
+          ? 'Objektif dan rumusan berjaya dijana menggunakan Gemini.'
+          : 'Objektif dan rumusan dijana dengan templat tempatan (kunci GEMINI_API_KEY belum ditetapkan dalam .env.local).',
+        'success'
+      );
+    } catch {
+      showToast('Gagal menjana objektif dan rumusan. Sila cuba lagi.', 'error');
+    } finally {
+      setIsGeneratingAll(false);
     }
   };
 
@@ -503,6 +533,8 @@ const App: React.FC = () => {
               onUpdate={handleUpdate}
               onEnhance={handleEnhance}
               enhancingField={enhancingField}
+              onGenerateAll={handleGenerateProgramContent}
+              isGeneratingAll={isGeneratingAll}
               onReset={handleReset}
               onLoadSample={handleLoadSample}
               isEmpty={isFormEmpty}
